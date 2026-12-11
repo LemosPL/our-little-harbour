@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Little Harbour</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#dcf1ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Our Little Harbour">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: a calm harbour at golden hour. One bold thing: the little boat sailing the year. Everything else is quiet cards on sea-glass. */
+:root{--sea:#dcf1ef;--card:#ffffff;--ink:#17324d;--muted:#58708a;--line:#c2e0dd;--coral:#f2675a;--teal:#1f9a96;--sun:#f5b93a;--soft:#eef8f7;
+--display:"Fredoka","Trebuchet MS",sans-serif;--body:"Nunito","Segoe UI",sans-serif;--hand:"Caveat","Bradley Hand",cursive}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sea:#0e2135;--card:#17304a;--ink:#eaf6f5;--muted:#a3b9cb;--line:#2a4b6b;--coral:#ff8c80;--teal:#5fcdc7;--sun:#ffd166;--soft:#1d3a57;color-scheme:dark}}
+:root[data-theme="dark"]{--sea:#0e2135;--card:#17304a;--ink:#eaf6f5;--muted:#a3b9cb;--line:#2a4b6b;--coral:#ff8c80;--teal:#5fcdc7;--sun:#ffd166;--soft:#1d3a57;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sea);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.hand{font-family:var(--hand);font-size:1.35rem;line-height:1.2}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gate{min-height:100dvh;display:grid;place-items:center;padding:16px}
+.gatecard{max-width:380px;width:100%;display:grid;gap:12px;text-align:center}
+.gatecard h1{font-size:2rem}
+.gatecard form{display:grid;gap:10px;text-align:left}
+.gatecard svg{width:120px;height:auto;margin:0 auto}
+.gatecard .go{width:100%;min-height:48px}
+</style>
+<main class="gate" id="gate">
+  <div class="card gatecard">
+    <svg viewBox="0 0 64 44" aria-hidden="true">
+      <g class="bob"><path d="M32 4 V26" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M34 6 L48 24 H34 Z" fill="var(--coral)"/><path d="M30 9 L18 24 H30 Z" fill="var(--teal)"/><path d="M14 27 H50 L44 36 H20 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></g>
+      <path class="flow" d="M2 40 q7 -5 15 0 t15 0 t15 0 t15 0" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 7"/>
+    </svg>
+    <h1>Our Little Harbour</h1>
+    <p class="hand muted" style="margin:0">this harbour is just for two</p>
+    <form id="loginf">
+      <label for="luser">Username
+        <input id="luser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label for="lpass">Password
+        <input id="lpass" type="password" autocomplete="current-password" required></label>
+      <label class="check" for="lstay"><input id="lstay" type="checkbox" checked> Stay signed in on this phone</label>
+      <button class="go" id="loginb" type="submit">Come aboard</button>
+      <p class="msg" id="lmsg" role="status"></p>
+    </form>
+  </div>
+</main>
+<div class="wrap" id="app" hidden>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand h1{font-size:clamp(1.7rem,5vw,2.4rem);letter-spacing:.01em}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--card);box-shadow:0 0 0 3px var(--sun)}
+@media (max-width:420px){.brand img{width:64px;height:64px}}
+.brand p{margin:2px 0 0}
+.who{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.who button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800}
+.who button[aria-pressed="true"][data-me="K"]{background:var(--coral);border-color:var(--coral);color:#fff}
+.who button[aria-pressed="true"][data-me="L"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.banner{border-radius:14px;padding:10px 14px;background:var(--soft);border:1.5px dashed var(--line)}
+</style>
+<header class="top">
+  <div class="brand">
+    <img id="photo" alt="The two of us" width="84" height="84" hidden>
+    <div>
+      <h1>Our Little Harbour</h1>
+      <p class="hand muted">a safe place for the two of us, one day at a time</p>
+      <p class="muted crew" id="crew"></p>
+    </div>
+  </div>
+  <div class="who">
+    <span class="muted" id="hello"></span>
+    <button type="button" id="signout">Sign out</button>
+  </div>
+</header>
+<div id="banner" class="banner" hidden></div>
+
+<style>
+.voyage{padding:14px 14px 16px;overflow:hidden}
+.voyage-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;padding:0 4px}
+.voyage-head h2{font-size:1.25rem}
+#dayline{font-weight:800;color:var(--coral)}
+#sea{width:100%;height:auto;display:block;margin-top:6px}
+.flow{animation:flow 1.8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.drift{animation:drift 11s linear infinite}
+@keyframes drift{to{transform:translateX(-213.63px)}}
+.bob{transform-box:fill-box;transform-origin:50% 90%;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(1px) rotate(-5deg)}50%{transform:translateY(-3px) rotate(5deg)}}
+.glow{animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.18}50%{opacity:.42}}
+.badges{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 8px;margin-top:4px}
+.badge{flex:none;width:94px;scroll-snap-align:start;text-align:center;border-radius:14px;padding:8px 6px;background:var(--soft);border:1.5px solid transparent;font-size:.75rem;font-weight:800;color:var(--muted);line-height:1.2}
+.badge i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 5px;border-radius:50%;border:2px dashed var(--line);font-style:normal;font-family:var(--display);font-size:.95rem;color:var(--muted)}
+.badge small{display:block;font-weight:600;margin-top:2px}
+.badge.won{color:var(--ink)}
+.badge.won i{background:var(--sun);border:2px solid var(--sun);color:#3a2a00;animation:pop .5s ease-out both}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.badge.next{border-color:var(--coral);background:var(--card)}
+.nextb{margin:0 4px 2px;font-size:.88rem;font-weight:800}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.stage{border-radius:14px;padding:8px 10px;background:var(--soft);border:1.5px solid transparent;min-width:0}
+.stage b{font-family:var(--display);font-weight:600;display:block}
+.stage span{font-size:.85rem;color:var(--muted)}
+.stage.now{border-color:var(--sun);background:var(--card)}
+@media (max-width:640px){.stages{grid-template-columns:1fr 1fr}}
+</style>
+<section class="card voyage" aria-labelledby="vh">
+  <div class="voyage-head">
+    <h2 id="vh">Our year at sea</h2>
+    <div id="dayline">12 December 2026 to 12 December 2027</div>
+  </div>
+  <svg id="sea" viewBox="0 44 640 106" role="img" aria-label="A little boat sailing from 12 December 2026 to home on 12 December 2027"></svg>
+  <div class="badges" id="badges" role="list" aria-label="A badge for every month we sail"></div>
+  <p class="muted nextb" id="nextb"></p>
+  <div class="stages" id="stages">
+    <div class="stage" data-s="0"><b>Finding our rhythm</b><span>12 Dec to 12 Jan</span></div>
+    <div class="stage" data-s="1"><b>Steady waters</b><span>12 Jan to 12 Mar</span></div>
+    <div class="stage" data-s="2"><b>Charting our home</b><span>12 Mar to 12 Jun</span></div>
+    <div class="stage" data-s="3"><b>Coming home</b><span>12 Jun to 12 Dec</span></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:stretch}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.side .fill{flex:1;display:flex;flex-direction:column}
+.side .fill .bottle{flex:1;align-content:start}
+.main{display:grid;gap:18px;min-width:0;align-content:start}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.tripwhen{font-weight:800;color:var(--teal)}
+.calhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead h2{font-size:1.3rem}
+.nav{display:flex;gap:6px}
+.nav button,.pill{border:1.5px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{font-size:.78rem;font-weight:800;color:var(--muted);text-align:center;padding-bottom:2px}
+.day{min-height:74px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:5px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.day.out{opacity:.4}
+.day.today{border-color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
+.day.sel{background:var(--soft)}
+.day .n{font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+.chip{font-size:.7rem;font-weight:800;border-radius:8px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:var(--teal)}
+.k-review,.k-milestone{background:var(--sun)}
+.chip.k-review,.chip.k-milestone{color:#3a2a00}
+.k-date,.k-us{background:var(--coral)}
+.k-family,.k-trip{background:#7a6fd6}
+.k-race,.k-body{background:#2f8fd6}
+.k-club,.k-away{background:#7a6fd6}
+.k-work,.k-travel{background:#6b7f93}
+.k-friends{background:#3fa66b}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 12px;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:6px;min-height:170px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.wd.today{border-color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
+.wd.sel{background:var(--soft)}
+.wd .h{border:0;background:none;text-align:left;font-weight:800;padding:2px;border-radius:8px}
+.wd .h small{color:var(--muted);display:block;font-size:.72rem}
+.wd .list{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.wi{font-size:.78rem;border-left:4px solid var(--teal);background:var(--soft);border-radius:6px;padding:3px 6px;overflow-wrap:anywhere;line-height:1.25}
+.wd.sel .wi{background:var(--card)}
+.wi b{display:block;font-size:.7rem;color:var(--muted)}
+.free{font-size:.75rem;color:var(--muted)}
+@media (max-width:820px){.week{grid-template-columns:1fr}.wd{min-height:0;flex-direction:row;align-items:flex-start}.wd .h{width:58px;flex:none}}
+.check{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:.9rem;color:var(--ink)}
+.check input{width:auto}
+.more{font-size:.7rem;color:var(--muted);font-weight:800}
+@media (max-width:520px){.day{min-height:54px}.chip{font-size:0;height:7px;padding:0;border-radius:4px}}
+.daypanel{margin-top:14px;border-top:1.5px dashed var(--line);padding-top:12px}
+.daypanel h3{font-size:1.1rem;margin-bottom:6px}
+.items{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.items li{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:7px 10px}
+.items .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--teal)}
+.by{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px;color:#fff;background:var(--teal);flex:none}
+.by.K{background:var(--coral)}
+.by.us{background:var(--ink);color:var(--card)}
+.by.kids,.by.c1,.by.c2,.by.c3,.by.c4{background:#7a6fd6}
+.crew{margin:2px 0 0;font-size:.85rem;font-weight:800}
+.x{border:0;background:none;color:var(--muted);font-weight:800;padding:2px 6px;border-radius:8px}
+form.add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form.add .full{grid-column:1/-1}
+label{font-size:.8rem;font-weight:800;color:var(--muted);display:grid;gap:3px}
+input,select,textarea{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;width:100%}
+.go{border:0;background:var(--coral);color:#fff;font-weight:800;border-radius:999px;padding:9px 18px}
+.go[disabled]{opacity:.5}
+.msg{font-size:.85rem;color:var(--coral);font-weight:800;min-height:1.2em;margin:4px 0 0}
+input,select,textarea{font-size:16px}
+.fab{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;border:0;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;padding:14px 20px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 96px;gap:14px}
+  .card{padding:14px;border-radius:18px}
+  .two,.main,.side,.pair{gap:14px}
+  form.add{grid-template-columns:1fr}
+  .nav button,.who button{min-height:44px;min-width:44px}
+  .x{min-height:40px}
+  .go{width:100%;min-height:48px}
+  .wd{padding:8px;gap:10px}
+  .wd .h{min-height:44px;font-size:1rem}
+  .wi{font-size:.92rem;padding:6px 9px}
+  .free{font-size:.85rem;padding-top:4px}
+  .items li{padding:10px 12px}
+  .lantern{min-height:52px}
+  .stages{grid-template-columns:1fr}
+  .stage:not(.now){display:none}
+  .fab{display:inline-flex}
+  .brand h1{font-size:1.6rem}
+  .top{gap:10px}
+}
+</style>
+<div class="two">
+  <div class="main">
+  <section class="card" aria-labelledby="ch">
+    <div class="calhead">
+      <h2 id="ch">This week</h2>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous week">&larr;</button>
+        <button type="button" id="todayb">Today</button>
+        <button type="button" id="next" aria-label="Next week">&rarr;</button>
+      </div>
+    </div>
+    <div class="week" id="weekv"></div>
+    <div class="daypanel">
+      <h3 id="dtitle">Pick a day</h3>
+      <ul class="items" id="ditems"></ul>
+      <form class="add" id="addf" autocomplete="off">
+        <label class="full" for="ftitle">Add a plan for this day
+          <input id="ftitle" maxlength="80" placeholder="Work 9 to 5, swimming club, dinner by the river..." required></label>
+        <label for="fkind">What kind
+          <select id="fkind">
+            <option value="date">Evening for two</option>
+            <option value="us">Just us</option>
+            <option value="family">Family time</option>
+            <option value="work">Work</option>
+            <option value="travel">Work travel</option>
+            <option value="club">Kids' club or activity</option>
+            <option value="away">Kids with their other parent or grandparents</option>
+            <option value="race">Race or competition</option>
+            <option value="friends">Seeing friends or family</option>
+            <option value="body">Gym, sauna or yoga</option>
+            <option value="trip">Trip</option>
+            <option value="home">Home and shopping</option>
+            <option value="other">Something else</option>
+          </select></label>
+        <label for="fwho">Who is it for
+          <select id="fwho">
+            <option value="us">Both of us</option>
+          </select></label>
+        <label for="ftime">Time, if we know it
+          <input id="ftime" type="time"></label>
+        <label for="fend">Last day, if it runs over several days
+          <input id="fend" type="date"></label>
+        <label class="full check" for="fweekly"><input id="fweekly" type="checkbox"> Repeats every week on this day</label>
+        <div class="full"><button class="go" id="addb" type="submit">Add to our calendar</button>
+          <p class="msg" id="addmsg" role="status"></p></div>
+      </form>
+    </div>
+  </section>
+    <div class="pair">
+    <section class="card" aria-labelledby="rh">
+      <h2 id="rh">Our rhythm</h2>
+      <div class="rhythm">
+        <div><span class="muted" style="font-size:.8rem;font-weight:800">Our pause word</span>
+          <div class="pause" id="pauseshow">not chosen yet</div></div>
+        <label for="spause">Choose it together
+          <input id="spause" maxlength="24" placeholder="A word only we know"></label>
+        <label for="scheck">Weekly check-in day
+          <select id="scheck"></select></label>
+        <label for="sdate">Our evening for two
+          <select id="sdate"></select></label>
+        <div><button class="go" id="saveb" type="button">Save our rhythm</button>
+          <p class="msg" id="smsg" role="status"></p></div>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="ah">
+      <h2 id="ah">Our next adventure</h2>
+      <div class="rhythm">
+        <div><span class="muted" style="font-size:.8rem;font-weight:800">Where we are going, just the two of us</span>
+          <div class="pause" id="tripshow">not planned yet</div>
+          <div class="tripwhen" id="tripwhen"></div></div>
+        <label for="tplace">Dream it up together
+          <input id="tplace" maxlength="40" placeholder="Lisbon, the Lake District, anywhere"></label>
+        <label for="tdate">The day we leave
+          <input id="tdate" type="date"></label>
+        <div><button class="go" id="tripb" type="button">Save our adventure</button>
+          <p class="msg" id="tmsg" role="status"></p></div>
+      </div>
+    </section>
+
+    </div>
+  </div>
+
+  <div class="side">
+<style>
+.side h2,.pair h2{font-size:1.15rem;margin-bottom:8px}
+.up{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.up li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.when{font-family:var(--display);font-weight:600;background:var(--soft);border-radius:12px;padding:6px 8px;text-align:center;min-width:58px;line-height:1.1}
+.when small{display:block;font-family:var(--body);font-weight:800;font-size:.7rem;color:var(--muted)}
+.up .t{overflow-wrap:anywhere}
+.up .in{font-size:.8rem;color:var(--muted)}
+.lanterns{display:grid;gap:8px}
+.lantern{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:9px 12px;font-weight:600}
+.lantern i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;transition:background .2s,box-shadow .2s}
+.lantern[aria-pressed="true"]{background:var(--soft)}
+.lantern[aria-pressed="true"] i{background:var(--sun);border-color:var(--sun);box-shadow:0 0 0 5px color-mix(in srgb,var(--sun) 30%,transparent)}
+.rhythm{display:grid;gap:8px}
+.pause{font-family:var(--hand);font-size:1.6rem;color:var(--coral);line-height:1.1}
+.bottle{display:grid;gap:8px}
+.note{background:var(--soft);border-radius:14px;padding:8px 12px}
+.note p{margin:0;font-family:var(--hand);font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere}
+.note small{color:var(--muted);font-weight:800;font-size:.72rem}
+</style>
+    <section class="card" aria-labelledby="uh">
+      <h2 id="uh">Coming up</h2>
+      <ul class="up" id="up"><li class="muted">Loading our plans...</li></ul>
+    </section>
+
+    <section class="card" aria-labelledby="wh">
+      <h2 id="wh">This week together</h2>
+      <div class="lanterns" id="lanterns">
+        <button type="button" class="lantern" data-k="checkin" aria-pressed="false"><i></i>Our 15 minute check-in</button>
+        <button type="button" class="lantern" data-k="evening" aria-pressed="false"><i></i>An evening just for us</button>
+        <button type="button" class="lantern" data-k="body" aria-pressed="false"><i></i>Something good for body and mind</button>
+      </div>
+      <p class="msg" id="wmsg" role="status"></p>
+    </section>
+
+    <section class="card fill" aria-labelledby="bh">
+      <h2 id="bh">Notes in a bottle</h2>
+      <form id="notef" autocomplete="off" style="display:grid;gap:8px;margin-bottom:10px">
+        <label for="ntext">Leave a little note
+          <textarea id="ntext" rows="2" maxlength="200" placeholder="Something kind for the other to find" required></textarea></label>
+        <div><button class="go" id="noteb" type="submit">Send it out to sea</button>
+          <p class="msg" id="nmsg" role="status"></p></div>
+      </form>
+      <div class="bottle" id="notes"><p class="muted" style="margin:0">No notes yet. The first one is the sweetest.</p></div>
+    </section>
+
+  </div>
+</div>
+
+<style>
+.review summary{font-family:var(--display);font-weight:600;font-size:1.15rem;cursor:pointer}
+.review ul{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
+</style>
+<section class="card" aria-labelledby="mh">
+  <div class="calhead">
+    <h2 id="mh">The whole month</h2>
+    <div class="nav">
+      <button type="button" id="mprev" aria-label="Previous month">&larr;</button>
+      <button type="button" id="mnext" aria-label="Next month">&rarr;</button>
+    </div>
+  </div>
+  <div class="grid" id="dows"></div>
+  <div class="grid" id="grid" style="margin-top:4px"></div>
+  <p class="muted" style="margin:10px 0 0;font-size:.85rem">Tap a day to open it in the week above.</p>
+</section>
+
+<details class="card review">
+  <summary>What we ask each other on the 12th</summary>
+  <ul>
+    <li>Did we hold our weekly check-in every week?</li>
+    <li>When we used the pause word, did we come back and finish the conversation?</li>
+    <li>Were we kind: no names, no accusations, no walking away for good?</li>
+    <li>Did the time together we planned actually happen?</li>
+    <li>Out of 10, how supported did I feel this month? How safe did I feel to say what I think?</li>
+    <li>What is one thing we keep, and one thing we change next month?</li>
+  </ul>
+</details>
+
+</div>
+<button type="button" class="fab" id="fab" hidden>+ Add a plan</button>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function pad(n){return n<10?"0"+n:""+n}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2],12)}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function daysBetween(a,b){return Math.round((parse(iso(b))-parse(iso(a)))/864e5)}
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MON3=MONTHS.map(function(m){return m.slice(0,3)});
+var DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var DOWFULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var START=parse("2026-12-12"),END=parse("2027-12-12"),TOTAL=daysBetween(START,END);
+var MILE={"2026-12-12":"We set sail","2027-01-12":"Our first monthly review","2027-03-12":"Three months: how far we have come","2027-06-12":"Six months: talking about our home","2027-09-12":"Nine months: our home takes shape","2027-12-12":"One year: home"};
+var STAGE_ENDS=["2027-01-12","2027-03-12","2027-06-12","2027-12-12"];
+var BADGES=["First month afloat","Two months of check-ins","Steady waters","Fair winds","Five months strong","Halfway home","Summer sailors","Calm seas","Home in sight","Autumn anchors","Almost there","Home"];
+var KINDS={date:"Evening for two",us:"Just us",family:"Family time",work:"Work",travel:"Work travel",club:"Kids' club",away:"Kids away",friends:"Friends and family",body:"Body and mind",race:"Race or competition",trip:"Trip",home:"Home",other:"Plan",review:"Monthly review",milestone:"Milestone",checkin:"Check-in"};
+var KCOL={date:"var(--coral)",us:"var(--coral)",family:"#7a6fd6",trip:"#7a6fd6",club:"#7a6fd6",away:"#7a6fd6",work:"#6b7f93",travel:"#6b7f93",friends:"#3fa66b",body:"#2f8fd6",race:"#2f8fd6",review:"var(--sun)",milestone:"var(--sun)"};
+var WHO={us:"Both of us",kids:"All the children"};
+
+
+var today=parse(iso(new Date()));
+var view=new Date(today.getFullYear(),today.getMonth(),1,12);
+var selected=iso(today);
+var events=[];           // {id,title,date,end,repeat,time,kind,who,by}
+var settings={checkinDow:null,dateDow:null,pauseWord:""};
+var trip={place:"",date:""},tripLoaded=false;
+var week={checkin:false,evening:false,body:false};
+var db=null,readOnly=false,me=null,loaded={events:false,settings:false,week:false};
+
+
+function banner(text){var b=$("banner");if(!text){b.hidden=true;return}b.textContent=text;b.hidden=false}
+
+/* ---------- the voyage ---------- */
+function waveY(x){return 96+7*Math.sin(x/34)}
+function small(){return !!(window.matchMedia&&window.matchMedia("(max-width:640px)").matches)}
+if(window.matchMedia){var mq=window.matchMedia("(max-width:640px)"),onmq=function(){drawSea()};if(mq.addEventListener)mq.addEventListener("change",onmq);else if(mq.addListener)mq.addListener(onmq)}
+function drawSea(){
+  var NS="http://www.w3.org/2000/svg",svg=$("sea");
+  function s(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var W=small()?340:640;svg.setAttribute("viewBox","0 44 "+W+" 106");
+  var x0=small()?26:36,x1=W-(small()?34:44),pts=[];for(var x=0;x<=W;x+=4)pts.push(x+","+waveY(x).toFixed(1));
+  var back=[];for(var bx0=-220;bx0<=W+228;bx0+=8)back.push(bx0+","+(90+6*Math.sin(bx0/34+1.6)).toFixed(1));
+  s("polygon",{"class":"drift",points:"-220,150 "+back.join(" ")+" "+(W+228)+",150",fill:"var(--line)",opacity:".55"});
+  s("polygon",{points:"0,150 "+pts.join(" ")+" "+W+",150",fill:"var(--soft)"});
+  s("polyline",{points:pts.join(" "),fill:"none",stroke:"var(--teal)","stroke-width":"2.5","stroke-linecap":"round","stroke-dasharray":"2 7","class":"flow"});
+  var done=Math.max(0,Math.min(1,daysBetween(START,today)/TOTAL));
+  Object.keys(MILE).forEach(function(k,i,all){
+    var f=daysBetween(START,parse(k))/TOTAL,x=x0+(x1-x0)*f,y=waveY(x),past=f<=done&&daysBetween(START,today)>=0;
+    if(i===all.length-1){
+      var g=s("g",{transform:"translate("+(x-13)+","+(y-34)+")"});
+      s("circle",{cx:13,cy:14,r:24,fill:"var(--sun)",opacity:".25","class":"glow"},g);
+      s("path",{d:"M0 14 L13 2 L26 14 V30 H0 Z",fill:"var(--card)",stroke:"var(--ink)","stroke-width":"2","stroke-linejoin":"round"},g);
+      s("path",{d:"M13 25 c-5-4-7-7-4-9 c2-1 3 0 4 2 c1-2 2-3 4-2 c3 2 1 5-4 9z",fill:"var(--coral)"},g);
+    }else{
+      s("line",{x1:x,y1:y-16,x2:x,y2:y,stroke:"var(--ink)","stroke-width":"2"});
+      s("circle",{cx:x,cy:y-19,r:6,fill:past?"var(--sun)":"var(--card)",stroke:"var(--ink)","stroke-width":"2"});
+    }
+    var p=parse(k),t=s("text",{x:x,y:(i%2?144:130),"text-anchor":i===0?"start":(i===all.length-1?"end":"middle"),"font-size":"11","font-weight":"800",fill:"var(--muted)","font-family":"var(--body)","class":"lbl"});
+    t.textContent=p.getDate()+" "+MON3[p.getMonth()];
+  });
+  var ti0=iso(today),strip=$("badges"),nextEl=null,nextTxt="",todayTxt="";strip.textContent="";
+  BADGES.forEach(function(name,i){
+    var d=new Date(2026,12+i,12,12),k=iso(d),won=ti0>=k,isNext=!won&&!nextEl;
+    if(!MILE[k]){var mx=x0+(x1-x0)*daysBetween(START,d)/TOTAL,my=waveY(mx);
+      if(won){var st=s("text",{x:mx,y:my-5,"text-anchor":"middle","font-size":"12",fill:"var(--sun)",stroke:"var(--ink)","stroke-width":".6"});st.textContent="\u2605"}
+      else s("circle",{cx:mx,cy:my-7,r:2.6,fill:"var(--card)",stroke:"var(--muted)","stroke-width":"1.4"})}
+    var b=el("div","badge"+(won?" won":"")+(isNext?" next":""));b.setAttribute("role","listitem");
+    b.appendChild(el("i",null,won?"\u2605":String(i+1)));b.appendChild(document.createTextNode(name));
+    b.appendChild(el("small",null,d.getDate()+" "+MON3[d.getMonth()]));strip.appendChild(b);
+    if(isNext){nextEl=b;var n2=daysBetween(today,d);nextTxt="Next badge: "+name+", "+(n2===1?"tomorrow":"in "+n2+" days")}
+    if(won&&ti0===k)todayTxt="New badge today: "+name+"!";
+  });
+  $("nextb").textContent=todayTxt||nextTxt||"Every badge earned. What a year.";
+  if(nextEl)strip.scrollLeft=Math.max(0,nextEl.offsetLeft-strip.offsetLeft-110);
+  var bx=x0+(x1-x0)*done,by=waveY(bx);
+  var outer=s("g",{transform:"translate("+(bx-16)+","+(by-30)+")"}),boat=s("g",{"class":"bob"},outer);
+  s("path",{d:"M16 2 V22",stroke:"var(--ink)","stroke-width":"2","stroke-linecap":"round"},boat);
+  s("path",{d:"M18 4 L30 20 H18 Z",fill:"var(--coral)"},boat);
+  s("path",{d:"M14 7 L4 20 H14 Z",fill:"var(--teal)"},boat);
+  s("path",{d:"M1 23 H31 L26 31 H6 Z",fill:"var(--card)",stroke:"var(--ink)","stroke-width":"2","stroke-linejoin":"round"},boat);
+  var n=daysBetween(START,today),line;
+  if(n<0)line=(n===-1?"We set sail tomorrow":"We set sail in "+(-n)+" days");
+  else if(n>=TOTAL)line="Home. One year together";
+  else line="Day "+(n+1)+" of "+TOTAL;
+  $("dayline").textContent=line;
+  var st=0,ti=iso(today);while(st<3&&ti>=STAGE_ENDS[st])st++;
+  document.querySelectorAll(".stage").forEach(function(e){e.classList.toggle("now",+e.dataset.s===st&&n<TOTAL)});
+}
+
+/* ---------- what is on a day ---------- */
+function builtins(d){
+  var k=iso(d),out=[];
+  if(d<START||d>END)return out;
+  if(MILE[k])out.push({kind:"milestone",title:MILE[k]});
+  else if(d.getDate()===12)out.push({kind:"review",title:"Our monthly review"});
+  if(settings.checkinDow!=null&&d.getDay()===settings.checkinDow)out.push({kind:"checkin",title:"Our weekly check-in"});
+  if(settings.dateDow!=null&&d.getDay()===settings.dateDow)out.push({kind:"date",title:"Our evening for two"});
+  return out;
+}
+function tripItem(d){return trip.place&&trip.date===iso(d)?[{kind:"trip",title:"Our adventure: "+trip.place,who:"us"}]:[]
+}
+function itemsFor(d){
+  var k=iso(d),mine=events.filter(function(e){
+    if(e.repeat==="weekly"){var s0=parse(e.date);return k>=e.date&&d.getDay()===s0.getDay()&&daysBetween(s0,d)<=371}
+    if(e.end&&e.end>e.date)return k>=e.date&&k<=e.end;
+    return e.date===k}).sort(function(a,b){return (a.time||"99").localeCompare(b.time||"99")});
+  return builtins(d).concat(tripItem(d),mine);
+}
+
+/* ---------- calendar ---------- */
+(function(){var g=$("dows");DOW.forEach(function(d){g.appendChild(el("div","dow",d))})})();
+function monday(d){return addDays(d,-((d.getDay()+6)%7))}
+function drawWeek(){
+  var box=$("weekv");box.textContent="";var d=monday(parse(selected)),ti=iso(today);
+  for(var i=0;i<7;i++){
+    var k=iso(d),col=el("div","wd");if(k===ti)col.classList.add("today");if(k===selected)col.classList.add("sel");
+    var h=el("button","h",DOW[i]+" "+d.getDate());h.type="button";h.dataset.d=k;h.appendChild(el("small",null,MON3[d.getMonth()]));col.appendChild(h);
+    var list=el("div","list"),its=itemsFor(d);
+    if(!its.length)list.appendChild(el("span","free","Free"));
+    its.forEach(function(it){var w=el("div","wi");w.style.borderLeftColor=KCOL[it.kind]||"var(--teal)";
+      var meta=[];if(it.time)meta.push(it.time);if(it.who)meta.push(WHO[it.who]);if(meta.length)w.appendChild(el("b",null,meta.join(" · ")));
+      w.appendChild(document.createTextNode(it.title));list.appendChild(w)});
+    col.appendChild(list);box.appendChild(col);d=addDays(d,1);
+  }
+}
+function narrow(){return window.matchMedia&&window.matchMedia("(max-width:820px)").matches}
+function glide(node){var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;node.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
+$("weekv").addEventListener("click",function(e){var b=e.target.closest(".wd");if(!b)return;selected=b.querySelector(".h").dataset.d;redraw();if(narrow())glide($("dtitle"))});
+$("fab").addEventListener("click",function(){glide($("dtitle"));try{$("ftitle").focus({preventScroll:true})}catch(e){}});
+function drawCal(){
+  var a=monday(parse(selected)),z=addDays(a,6);
+  $("ch").textContent=a.getDate()+(a.getMonth()!==z.getMonth()?" "+MON3[a.getMonth()]:"")+" to "+z.getDate()+" "+MONTHS[z.getMonth()]+" "+z.getFullYear();
+  drawWeek();
+  $("mh").textContent=MONTHS[view.getMonth()]+" "+view.getFullYear();
+  var g=$("grid");g.textContent="";
+  var first=new Date(view),off=(first.getDay()+6)%7,d=addDays(first,-off),ti=iso(today);
+  for(var i=0;i<42;i++){
+    var k=iso(d),b=el("button","day");b.type="button";b.dataset.d=k;
+    if(d.getMonth()!==view.getMonth())b.classList.add("out");
+    if(k===ti)b.classList.add("today");
+    if(k===selected)b.classList.add("sel");
+    b.appendChild(el("span","n",d.getDate()));
+    var its=itemsFor(d);
+    its.slice(0,2).forEach(function(it){var c=el("span","chip k-"+it.kind,it.title);b.appendChild(c)});
+    if(its.length>2)b.appendChild(el("span","more","+"+(its.length-2)));
+    b.setAttribute("aria-label",d.getDate()+" "+MONTHS[d.getMonth()]+(its.length?", "+its.length+" planned":""));
+    g.appendChild(b);d=addDays(d,1);
+    if(i>=34&&d.getMonth()!==view.getMonth()&&(i+1)%7===0)break;
+  }
+}
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;selected=b.dataset.d;var p=parse(selected);if(p.getMonth()!==view.getMonth())view=new Date(p.getFullYear(),p.getMonth(),1,12);drawCal();drawDay();
+  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;$("ch").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})});
+function step(n){selected=iso(addDays(parse(selected),7*n));var p=parse(selected);view=new Date(p.getFullYear(),p.getMonth(),1,12);redraw()}
+$("mprev").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()-1,1,12);drawCal()});
+$("mnext").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()+1,1,12);drawCal()});
+$("prev").addEventListener("click",function(){step(-1)});
+$("next").addEventListener("click",function(){step(1)});
+$("todayb").addEventListener("click",function(){view=new Date(today.getFullYear(),today.getMonth(),1,12);selected=iso(today);redraw()});
+
+function drawDay(){
+  var d=parse(selected);
+  $("dtitle").textContent=DOWFULL[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()];
+  var ul=$("ditems");ul.textContent="";
+  var its=itemsFor(d);
+  if(!its.length)ul.appendChild(el("li","muted","Nothing planned yet. A free day is a good day too."));
+  its.forEach(function(it){
+    var li=el("li");li.appendChild(el("span","dot k-"+it.kind));
+    li.appendChild(el("span","t",(it.time?it.time+"  ":"")+it.title));
+    if(it.who)li.appendChild(el("span","by "+it.who,WHO[it.who]));
+    if(it.id&&!readOnly&&db){var x=el("button","x",it.repeat==="weekly"?"Remove every week":"Remove");x.type="button";x.setAttribute("aria-label","Remove "+it.title);x.addEventListener("click",function(){removeEvent(it.id,x)});li.appendChild(x)}
+    ul.appendChild(li);
+  });
+}
+
+function drawUp(){
+  var ul=$("up");ul.textContent="";var n=0,d=new Date(today);
+  for(var i=0;i<120&&n<6;i++){
+    itemsFor(d).forEach(function(it){
+      if(n>=6)return;n++;
+      var li=el("li"),w=el("div","when",d.getDate());w.appendChild(el("small",null,MON3[d.getMonth()]));li.appendChild(w);
+      var r=el("div");r.appendChild(el("div","t",it.title));
+      var away=daysBetween(today,d);r.appendChild(el("div","in",(away===0?"Today":away===1?"Tomorrow":"In "+away+" days")+(it.time?" at "+it.time:"")+" · "+(KINDS[it.kind]||"Plan")));
+      li.appendChild(r);ul.appendChild(li);
+    });
+    d=addDays(d,1);
+  }
+  if(!n)ul.appendChild(el("li","muted","Nothing in the diary yet. Pick a day and add our first plan."));
+}
+function redraw(){drawCal();drawDay();drawUp()}
+
+/* ---------- saving ---------- */
+function fail(e,msgEl){
+  if(e&&e.code==="invalid_argument"){setReadOnly();return}
+  if(msgEl)msgEl.textContent=(e&&e.code==="quota_exceeded")?"Our harbour is full. Remove a few old plans first.":"That did not save. Please try again in a moment.";
+}
+function setReadOnly(){
+  readOnly=true;
+  banner("You can see everything here, but this phone cannot save changes right now.");
+  ["addf","notef"].forEach(function(id){$(id).hidden=true});
+  $("saveb").hidden=true;$("fab").hidden=true;$("tripb").hidden=true;$("tplace").disabled=true;$("tdate").disabled=true;["spause","scheck","sdate"].forEach(function(id){$(id).disabled=true});
+  document.querySelectorAll(".lantern").forEach(function(b){b.disabled=true});
+  drawDay();
+}
+function needMe(){return true}
+function newId(){return "e"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+$("addf").addEventListener("submit",function(ev){
+  ev.preventDefault();var m=$("addmsg");m.textContent="";
+  if(!db){m.textContent="We cannot reach our shared plans right now.";return}
+  if(!needMe(m))return;
+  var title=$("ftitle").value.trim();if(!title)return;
+  var data={title:title,date:selected,time:$("ftime").value||"",kind:$("fkind").value,who:$("fwho").value,by:me,at:Date.now()};
+  var weekly=$("fweekly").checked,end=$("fend").value;
+  if(weekly)data.repeat="weekly";else if(end&&end>selected)data.end=end;
+  var b=$("addb");b.disabled=true;
+  db.doc("events/"+newId()).set(data).then(function(){$("ftitle").value="";$("ftime").value="";$("fend").value="";$("fweekly").checked=false},function(e){fail(e,m)}).then(function(){b.disabled=false});
+});
+function removeEvent(id,btn){btn.disabled=true;db.doc("events/"+id).delete().catch(function(e){btn.disabled=false;fail(e,$("addmsg"))})}
+
+var weekKey=iso(addDays(today,-((today.getDay()+6)%7)));
+var weekBusy=false;
+function paintWeek(){document.querySelectorAll(".lantern").forEach(function(b){b.setAttribute("aria-pressed",String(!!week[b.dataset.k]))})}
+$("lanterns").addEventListener("click",function(e){
+  var b=e.target.closest(".lantern");if(!b||weekBusy)return;var m=$("wmsg");m.textContent="";
+  if(!db||!loaded.week){m.textContent="Still fetching this week. One moment.";return}
+  var next={checkin:!!week.checkin,evening:!!week.evening,body:!!week.body};next[b.dataset.k]=!next[b.dataset.k];
+  weekBusy=true;db.doc("weeks/"+weekKey).set(next).catch(function(e){fail(e,m)}).then(function(){weekBusy=false});
+});
+
+function fillDow(sel){sel.textContent="";var o=el("option",null,"Not chosen yet");o.value="";sel.appendChild(o);[1,2,3,4,5,6,0].forEach(function(n){var x=el("option",null,DOWFULL[n]);x.value=String(n);sel.appendChild(x)})}
+fillDow($("scheck"));fillDow($("sdate"));
+function paintSettings(){
+  $("pauseshow").textContent=settings.pauseWord||"not chosen yet";
+  var a=document.activeElement;
+  if(a!==$("spause"))$("spause").value=settings.pauseWord||"";
+  if(a!==$("scheck"))$("scheck").value=settings.checkinDow==null?"":String(settings.checkinDow);
+  if(a!==$("sdate"))$("sdate").value=settings.dateDow==null?"":String(settings.dateDow);
+}
+$("saveb").addEventListener("click",function(){
+  var m=$("smsg");m.textContent="";
+  if(!db||!loaded.settings){m.textContent="Still fetching our rhythm. One moment.";return}
+  var c=$("scheck").value,d=$("sdate").value;
+  var data={pauseWord:$("spause").value.trim().slice(0,24),checkinDow:c===""?null:+c,dateDow:d===""?null:+d};
+  var b=$("saveb");b.disabled=true;
+  db.doc("plan/settings").set(data).then(function(){m.textContent="Saved."},function(e){fail(e,m)}).then(function(){b.disabled=false});
+});
+
+function paintTrip(){
+  $("tripshow").textContent=trip.place||"not planned yet";
+  var w="";
+  if(trip.place&&trip.date){var t=parse(trip.date),n=daysBetween(today,t),on=t.getDate()+" "+MONTHS[t.getMonth()]+" "+t.getFullYear();
+    w=n>1?"In "+n+" days, on "+on:n===1?"Tomorrow!":n===0?"Today!":"We went on "+on}
+  else if(trip.place)w="Date still to choose";
+  $("tripwhen").textContent=w;
+  var a=document.activeElement;
+  if(a!==$("tplace"))$("tplace").value=trip.place;
+  if(a!==$("tdate"))$("tdate").value=trip.date;
+}
+$("tripb").addEventListener("click",function(){
+  var m=$("tmsg");m.textContent="";
+  if(!db||!tripLoaded){m.textContent="Still fetching our adventure. One moment.";return}
+  var data={place:$("tplace").value.trim().slice(0,40),date:$("tdate").value||""};
+  var b=$("tripb");b.disabled=true;
+  db.doc("plan/trip").set(data).then(function(){m.textContent="Saved."},function(e){fail(e,m)}).then(function(){b.disabled=false});
+});
+$("notef").addEventListener("submit",function(ev){
+  ev.preventDefault();var m=$("nmsg");m.textContent="";
+  if(!db){m.textContent="We cannot reach our shared notes right now.";return}
+  if(!needMe(m))return;
+  var text=$("ntext").value.trim();if(!text)return;
+  var b=$("noteb");b.disabled=true;
+  db.doc("notes/"+newId()).set({text:text.slice(0,200),by:me,at:Date.now()}).then(function(){$("ntext").value=""},function(e){fail(e,m)}).then(function(){b.disabled=false});
+});
+function drawNotes(list){
+  var box=$("notes");box.textContent="";
+  if(!list.length){var p=el("p","muted","No notes yet. The first one is the sweetest.");p.style.margin="0";box.appendChild(p);return}
+  list.forEach(function(n){var d=el("div","note");d.appendChild(el("p",null,String(n.text||"")));var w=new Date(+n.at||Date.now());d.appendChild(el("small",null,(WHO[n.by==="K"?"K":"L"]||"")+" · "+w.getDate()+" "+MON3[w.getMonth()]));box.appendChild(d)});
+}
+
+/* ---------- first paint, then the shared data ---------- */
+drawSea();redraw();paintWeek();paintSettings();paintTrip();
+
+var slow=0;
+function onErr(){clearTimeout(slow);banner("We cannot reach our shared plans right now. The plan dates are still shown.")}
+function str(v){return typeof v==="string"?v:""}
+
+function startData(d){
+  db=d;
+  slow=setTimeout(function(){if(!loaded.events)banner("Our shared plans are taking a while to arrive. The plan dates below are still right.")},10000);
+  db.collection("events").onSnapshot(function(snap){
+    events=snap.docs.map(function(x){var v=x.data()||{};return {id:x.id,title:str(v.title).slice(0,80),date:str(v.date),time:/^\d\d:\d\d$/.test(str(v.time))?v.time:"",kind:KINDS[v.kind]?v.kind:"other",who:WHO[v.who]?v.who:"us",end:/^\d{4}-\d\d-\d\d$/.test(str(v.end))?v.end:"",repeat:v.repeat==="weekly"?"weekly":"",by:v.by==="K"?"K":"L"}}).filter(function(e){return /^\d{4}-\d\d-\d\d$/.test(e.date)&&e.title});
+    if(!snap.metadata.fromCache){loaded.events=true;clearTimeout(slow);if(!readOnly)banner("")}
+    redraw();
+  },onErr);
+  db.doc("plan/settings").onSnapshot(function(snap){
+    var v=snap.exists?(snap.data()||{}):{};
+    var ok=function(n){return typeof n==="number"&&n>=0&&n<=6?n:null};
+    settings={pauseWord:str(v.pauseWord).slice(0,24),checkinDow:ok(v.checkinDow),dateDow:ok(v.dateDow)};
+    if(!snap.metadata.fromCache)loaded.settings=true;
+    paintSettings();redraw();
+  },onErr);
+  db.doc("plan/trip").onSnapshot(function(snap){
+    var v=snap.exists?(snap.data()||{}):{};
+    trip={place:str(v.place).slice(0,40),date:/^\d{4}-\d\d-\d\d$/.test(str(v.date))?v.date:""};
+    if(!snap.metadata.fromCache)tripLoaded=true;
+    paintTrip();redraw();
+  },onErr);
+  db.doc("weeks/"+weekKey).onSnapshot(function(snap){
+    var v=snap.exists?(snap.data()||{}):{};
+    week={checkin:v.checkin===true,evening:v.evening===true,body:v.body===true};
+    if(!snap.metadata.fromCache)loaded.week=true;
+    paintWeek();
+  },onErr);
+  db.collection("notes").orderBy("at","desc").limit(12).onSnapshot(function(snap){
+    drawNotes(snap.docs.map(function(x){return x.data()||{}}));
+  },function(){});
+}
+
+/* ---------- a private harbour: login, encryption, and plans kept in a private GitHub repository ---------- */
+var te=new TextEncoder(),td=new TextDecoder(),vault=null;
+function b64(bytes){var s="",u=new Uint8Array(bytes);for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function unb64(t){var bin=atob(t),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function cat(a,b){var u=new Uint8Array(a.length+b.length);u.set(a);u.set(b,a.length);return u}
+function pwKey(pass,salt,iter){return crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:iter,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"])})}
+function unseal(key,box){return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(box.iv)},key,unb64(box.ct))}
+function seal(key,bytes){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,bytes).then(function(ct){return {iv:b64(iv),ct:b64(ct)}})}
+
+function makeStore(key,token,repo,path,onFail){
+  var api="https://api.github.com/repos/"+repo+"/contents/"+path,state={docs:{}},sha=null,etag=null,subs=[],ready=false,chain;
+  function hdr(extra){var h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"};for(var k in extra)h[k]=extra[k];return h}
+  function err(code){return {code:code,message:code}}
+  function bad(r){return err(r.status===401||r.status===403?"revoked":"unavailable")}
+  function pull(force){
+    return fetch(api,{headers:hdr(!force&&etag?{"If-None-Match":etag}:{}),cache:"no-store"}).then(function(r){
+      if(r.status===304)return false;
+      if(r.status===404){state={docs:{}};sha=null;etag=null;return true}
+      if(!r.ok)throw bad(r);
+      etag=r.headers.get("ETag");
+      return r.json().then(function(j){sha=j.sha;var box=JSON.parse(td.decode(unb64(String(j.content).replace(/\s/g,""))));
+        return unseal(key,box).then(function(buf){var st=JSON.parse(td.decode(buf));state=st&&st.docs?st:{docs:{}};return true})})
+    })
+  }
+  function push(){
+    return seal(key,te.encode(JSON.stringify(state))).then(function(box){
+      var body={message:"Update our harbour",content:b64(te.encode(JSON.stringify(box)))};if(sha)body.sha=sha;
+      return fetch(api,{method:"PUT",headers:hdr({"Content-Type":"application/json"}),body:JSON.stringify(body)}).then(function(r){
+        if(r.status===409||r.status===422)throw err("conflict");
+        if(!r.ok)throw bad(r);
+        return r.json().then(function(j){sha=j.content.sha;etag=null})})
+    })
+  }
+  function emit(){subs.forEach(function(f){try{f()}catch(e){}})}
+  function mutate(fn){
+    var run=function(){var tries=0;
+      function attempt(){return pull(true).then(function(){fn(state);return push()}).catch(function(e){if(e&&e.code==="conflict"&&++tries<4)return attempt();throw (e&&e.code)?e:err("unavailable")})}
+      return attempt().then(emit)};
+    var p=chain.then(run,run);chain=p.catch(function(){});return p
+  }
+  function snapDoc(p){var d=state.docs[p];return {id:p.split("/").pop(),exists:!!d,data:function(){return d},metadata:{fromCache:false,hasPendingWrites:false}}}
+  function listen(make,next){var f=function(){next(make())};subs.push(f);if(ready)f();return function(){var i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}}
+  function coll(name){var q={field:null,dir:"asc",n:1000};
+    function snap(){var pre=name+"/",docs=Object.keys(state.docs).filter(function(k){return k.indexOf(pre)===0&&k.indexOf("/",pre.length)<0}).sort().map(snapDoc);
+      if(q.field)docs.sort(function(a,b){var x=a.data()[q.field],y=b.data()[q.field];return (x<y?-1:x>y?1:0)*(q.dir==="desc"?-1:1)});
+      docs=docs.slice(0,q.n);return {docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}}
+    var o={orderBy:function(f,d){q.field=f;q.dir=d||"asc";return o},limit:function(n){q.n=n;return o},onSnapshot:function(next){return listen(snap,next)}};
+    return o}
+  function refresh(){chain=chain.then(function(){return pull(false).then(function(ch){if(ch)emit()})}).catch(function(){})}
+  chain=pull(true).then(function(){ready=true;emit()},function(e){ready=true;emit();if(onFail)onFail(e)});
+  setInterval(function(){if(!document.hidden)refresh()},30000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+  return {collection:coll,doc:function(p){return {
+    set:function(data){return mutate(function(s){s.docs[p]=data})},
+    delete:function(){return mutate(function(s){delete s.docs[p]})},
+    onSnapshot:function(next){return listen(function(){return snapDoc(p)},next)}}}};
+}
+
+function boot(key,who,sec){
+  me=who==="K"?"K":"L";
+  var sel=$("fwho"),names=sec.names||{};
+  [["K",names.K],["L",names.L]].concat(sec.kids||[]).forEach(function(p){if(!/^[A-Za-z0-9]{1,8}$/.test(String(p[0])))return;
+    WHO[p[0]]=String(p[1]).slice(0,30);var o=el("option",null,WHO[p[0]]);o.value=p[0];sel.appendChild(o)});
+  var ko=el("option",null,WHO.kids);ko.value="kids";sel.appendChild(ko);
+  if(/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(sec.photo||"")){$("photo").src=sec.photo;$("photo").hidden=false}
+  $("crew").textContent=String(sec.crew||"").slice(0,120);
+  $("hello").textContent="Hello, "+(WHO[me]||"");
+  $("gate").hidden=true;$("app").hidden=false;$("fab").hidden=false;
+  drawSea();redraw();
+  startData(makeStore(key,String(sec.token),String(sec.repo),String(sec.path||"harbour.json"),function(e){
+    banner(e&&e.code==="revoked"?"Our harbour key has stopped working, so plans cannot load. It needs renewing on GitHub.":"We cannot reach our shared plans right now. The plan dates are still shown.")}));
+}
+function enter(mkRaw,who){
+  return crypto.subtle.importKey("raw",mkRaw,"AES-GCM",false,["encrypt","decrypt"]).then(function(key){
+    return unseal(key,vault.secret).then(function(buf){boot(key,who,JSON.parse(td.decode(buf)))})})
+}
+function tryUser(user,pass){
+  var name=te.encode(String(user).trim().toLowerCase()),i=0;
+  function next(){if(i>=vault.users.length)return Promise.resolve(null);var u=vault.users[i++];
+    return pwKey(pass,cat(unb64(u.salt),name),vault.iter).then(function(k){return unseal(k,u)}).then(function(buf){var o=JSON.parse(td.decode(buf));return {mk:unb64(o.mk),who:o.who}},function(){return next()})}
+  return next()
+}
+$("signout").addEventListener("click",function(){try{localStorage.removeItem("harbour-session")}catch(e){}location.reload()});
+$("loginf").addEventListener("submit",function(ev){
+  ev.preventDefault();var m=$("lmsg"),b=$("loginb");m.textContent="";
+  if(!vault){m.textContent="This harbour has not been set up yet.";return}
+  b.disabled=true;b.textContent="Opening the harbour...";
+  tryUser($("luser").value,$("lpass").value).then(function(r){
+    if(!r){m.textContent="That username and password do not match. Please try again.";return}
+    if($("lstay").checked){try{localStorage.setItem("harbour-session",JSON.stringify({mk:b64(r.mk),who:r.who}))}catch(e){}}
+    $("lpass").value="";
+    return enter(r.mk,r.who)
+  }).catch(function(){m.textContent="Something went wrong opening the harbour. Please try again."}).then(function(){b.disabled=false;b.textContent="Come aboard"});
+});
+if(!window.crypto||!crypto.subtle){$("lmsg").textContent="This browser cannot open the harbour. Please use Safari or Chrome over https."}
+else fetch("vault.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(v){
+  if(!v||!Array.isArray(v.users)||!v.secret)throw 0;vault=v;var sv=null;
+  try{sv=JSON.parse(localStorage.getItem("harbour-session")||"null")}catch(e){}
+  if(sv&&sv.mk)return enter(unb64(sv.mk),sv.who).catch(function(){try{localStorage.removeItem("harbour-session")}catch(e){}});
+}).catch(function(){$("lmsg").textContent="This harbour has not been set up yet."});
+
+})();
+</script>
+</body>
+</html>
