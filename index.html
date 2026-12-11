@@ -55,6 +55,7 @@ button{cursor:pointer}
         <input id="luser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
       <label for="lpass">Password
         <input id="lpass" type="password" autocomplete="current-password" required></label>
+      <label class="check" for="lshow"><input id="lshow" type="checkbox"> Show password</label>
       <label class="check" for="lstay"><input id="lstay" type="checkbox" checked> Stay signed in on this phone</label>
       <button class="go" id="loginb" type="submit">Come aboard</button>
       <p class="msg" id="lmsg" role="status"></p>
@@ -796,6 +797,7 @@ function tryUser(user,pass){
     return pwKey(pass,cat(unb64(u.salt),name),vault.iter).then(function(k){return unseal(k,u)}).then(function(buf){var o=JSON.parse(td.decode(buf));return {mk:unb64(o.mk),who:o.who}},function(){return next()})}
   return next()
 }
+$("lshow").addEventListener("change",function(){$("lpass").type=$("lshow").checked?"text":"password"});
 $("signout").addEventListener("click",function(){try{localStorage.removeItem("harbour-session")}catch(e){}location.reload()});
 $("loginf").addEventListener("submit",function(ev){
   ev.preventDefault();var m=$("lmsg"),b=$("loginb");m.textContent="";
