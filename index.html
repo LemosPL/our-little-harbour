@@ -726,7 +726,7 @@ function seal(key,bytes){var iv=crypto.getRandomValues(new Uint8Array(12));retur
 
 function makeStore(key,token,repo,path,onFail){
   var api="https://api.github.com/repos/"+repo+"/contents/"+path,state={docs:{}},sha=null,etag=null,subs=[],ready=false,chain;
-  function hdr(extra){var h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"};for(var k in extra)h[k]=extra[k];return h}
+  function hdr(extra){var h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token};for(var k in extra)h[k]=extra[k];return h}
   function err(code){return {code:code,message:code}}
   function bad(r){return err(r.status===401||r.status===403?"revoked":"unavailable")}
   function pull(force){
