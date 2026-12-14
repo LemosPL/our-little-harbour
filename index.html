@@ -172,7 +172,7 @@ button{cursor:pointer}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:var(--card);padding:6px 12px;font-weight:800}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .wd{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:6px;min-height:170px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .wd.today{border-color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
 .wd.sel{background:var(--soft)}
@@ -248,11 +248,11 @@ input,select,textarea{font-size:16px}
   <div class="main">
   <section class="card" aria-labelledby="ch">
     <div class="calhead">
-      <h2 id="ch">This week</h2>
+      <h2 id="ch">These three days</h2>
       <div class="nav">
-        <button type="button" id="prev" aria-label="Previous week">&larr;</button>
+        <button type="button" id="prev" aria-label="Previous three days">&larr;</button>
         <button type="button" id="todayb">Today</button>
-        <button type="button" id="next" aria-label="Next week">&rarr;</button>
+        <button type="button" id="next" aria-label="Next three days">&rarr;</button>
       </div>
     </div>
     <div class="week" id="weekv"></div>
@@ -439,6 +439,7 @@ var WHO={us:"Both of us",kids:"All the children"};
 var today=parse(iso(new Date()));
 var view=new Date(today.getFullYear(),today.getMonth(),1,12);
 var selected=iso(today);
+var winStart=iso(today);   // first of the three days on show
 var events=[];           // {id,title,date,end,repeat,time,kind,who,by}
 var settings={checkinDow:null,dateDow:null,pauseWord:""};
 var trip={place:"",date:""},tripLoaded=false;
@@ -530,10 +531,10 @@ function itemsFor(d){
 (function(){var g=$("dows");DOW.forEach(function(d){g.appendChild(el("div","dow",d))})})();
 function monday(d){return addDays(d,-((d.getDay()+6)%7))}
 function drawWeek(){
-  var box=$("weekv");box.textContent="";var d=monday(parse(selected)),ti=iso(today);
-  for(var i=0;i<7;i++){
+  var box=$("weekv");box.textContent="";var d=parse(winStart),ti=iso(today);
+  for(var i=0;i<3;i++){
     var k=iso(d),col=el("div","wd");if(k===ti)col.classList.add("today");if(k===selected)col.classList.add("sel");
-    var h=el("button","h",DOW[i]+" "+d.getDate());h.type="button";h.dataset.d=k;h.appendChild(el("small",null,MON3[d.getMonth()]));col.appendChild(h);
+    var h=el("button","h",DOWFULL[d.getDay()].slice(0,3)+" "+d.getDate());h.type="button";h.dataset.d=k;h.appendChild(el("small",null,MON3[d.getMonth()]));col.appendChild(h);
     var list=el("div","list"),its=itemsFor(d);
     if(!its.length)list.appendChild(el("span","free","Free"));
     its.forEach(function(it){var w=el("div","wi");w.style.borderLeftColor=KCOL[it.kind]||"var(--teal)";
@@ -549,7 +550,8 @@ function glide(node){var calm=window.matchMedia&&window.matchMedia("(prefers-red
 $("weekv").addEventListener("click",function(e){var b=e.target.closest(".wd");if(!b)return;selected=b.querySelector(".h").dataset.d;redraw();if(narrow())glide($("dtitle"))});
 $("fab").addEventListener("click",function(){glide($("dtitle"));try{$("ftitle").focus({preventScroll:true})}catch(e){}});
 function drawCal(){
-  var a=monday(parse(selected)),z=addDays(a,6);
+  if(selected<winStart||selected>iso(addDays(parse(winStart),2)))winStart=selected;
+  var a=parse(winStart),z=addDays(a,2);
   $("ch").textContent=a.getDate()+(a.getMonth()!==z.getMonth()?" "+MON3[a.getMonth()]:"")+" to "+z.getDate()+" "+MONTHS[z.getMonth()]+" "+z.getFullYear();
   drawWeek();
   $("mh").textContent=MONTHS[view.getMonth()]+" "+view.getFullYear();
@@ -571,12 +573,12 @@ function drawCal(){
 }
 $("grid").addEventListener("click",function(e){var b=e.target.closest(".day");if(!b)return;selected=b.dataset.d;var p=parse(selected);if(p.getMonth()!==view.getMonth())view=new Date(p.getFullYear(),p.getMonth(),1,12);drawCal();drawDay();
   var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;$("ch").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})});
-function step(n){selected=iso(addDays(parse(selected),7*n));var p=parse(selected);view=new Date(p.getFullYear(),p.getMonth(),1,12);redraw()}
+function step(n){winStart=iso(addDays(parse(winStart),3*n));selected=winStart;var p=parse(selected);view=new Date(p.getFullYear(),p.getMonth(),1,12);redraw()}
 $("mprev").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()-1,1,12);drawCal()});
 $("mnext").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()+1,1,12);drawCal()});
 $("prev").addEventListener("click",function(){step(-1)});
 $("next").addEventListener("click",function(){step(1)});
-$("todayb").addEventListener("click",function(){view=new Date(today.getFullYear(),today.getMonth(),1,12);selected=iso(today);redraw()});
+$("todayb").addEventListener("click",function(){view=new Date(today.getFullYear(),today.getMonth(),1,12);selected=iso(today);winStart=selected;redraw()});
 
 function drawDay(){
   var d=parse(selected);
