@@ -287,7 +287,6 @@ input,select,textarea{font-size:16px}
         <label for="fend">Last day, if it runs over several days
           <input id="fend" type="date"></label>
         <label class="full check" for="fweekly"><input id="fweekly" type="checkbox"> Repeats every week on this day</label>
-        <label class="full check" for="fask"><input id="fask" type="checkbox" checked> Ask for a reply: agree, or suggest another time</label>
         <div class="full"><button class="go" id="addb" type="submit">Add to our calendar</button>
           <p class="msg" id="addmsg" role="status"></p></div>
       </form>
@@ -602,18 +601,17 @@ function nm(x){return WHO[x]||"Your partner"}
 function fmtDT(date,time){var out="";if(date){var d=parse(date);out=DOWFULL[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MON3[d.getMonth()]}if(time)out+=(out?" at ":"")+time;return out}
 function needsMe(e){
   if(!me||!e.id)return false;var r=e.reply;
-  if(e.by!==me)return (!r&&e.ask)||(!!r&&r.status==="keep"&&r.by!==me);
+  if(e.by!==me)return false;
   return !!r&&(r.status==="suggest"||r.status==="join")&&r.by!==me;
 }
 function statusOf(e){
   var r=e.reply;
-  if(!r){if(!e.ask)return null;return e.by===me?{c:"wait",t:"Waiting for "+nm(otherOf(e.by))+" to reply",s:"Waiting for reply"}:{c:"ask",t:nm(e.by)+" asks: does this work for you?",s:"Needs your answer"}}
-  if(r.status==="yes")return {c:"ok",t:"Agreed",s:"Agreed"};
+  if(!r||r.status==="yes")return null;
   if(r.status==="joined")return {c:"ok",t:"Going together",s:"Going together"};
   if(r.status==="join")return r.by===me?{c:"wait",t:"You plan to join. Waiting for "+nm(otherOf(me))+" to reply",s:"You plan to join"}:{c:"ask",t:nm(r.by)+" plans to join. Is that OK?",s:"Needs your answer"};
   if(r.status==="solo")return {c:"wait",t:r.by===me?"You are keeping this one for yourself":nm(r.by)+" would rather do this one alone",s:"Not this time"};
   if(r.status==="suggest"){var w=fmtDT(e.repeat==="weekly"?"":r.date,r.time);return {c:r.by===me?"wait":"ask",t:(r.by===me?"You suggested ":nm(r.by)+" suggests ")+(w||"another time")+(r.note?": "+r.note:""),s:r.by===me?"You suggested a new time":"New time suggested"}}
-  return {c:r.by===me?"wait":"ask",t:(r.by===me?"You would":nm(r.by)+" would")+" like to keep this time"+(r.note?": "+r.note:""),s:r.by===me?"Waiting for reply":"Needs your answer"};
+  return {c:"wait",t:(r.by===me?"You would":nm(r.by)+" would")+" like to keep this time"+(r.note?": "+r.note:""),s:"Keeping this time"};
 }
 function evData(e,changes){
   var d={title:e.title,date:e.date,time:e.time,kind:e.kind,who:e.who,by:e.by,at:e.at||Date.now()};
@@ -632,7 +630,6 @@ function replyRow(li,e){
   function btn(text,cls,fn){var b=el("button","mini"+(cls?" "+cls:""),text);b.type="button";b.addEventListener("click",fn);row.appendChild(b);return b}
   if(can&&e.by!==me){
     var rs=e.reply?e.reply.status:"";
-    if(rs!=="yes"&&rs!=="joined")btn("Agree","yes",function(){saveReply(e,{reply:{by:me,status:"yes",at:Date.now()}},row)});
     if(rs!=="joined"&&!(rs==="join"&&e.reply.by===me))btn("I'll plan to join","",function(){saveReply(e,{reply:{by:me,status:"join",at:Date.now()}},row)});
     btn("Suggest another time","",function(){
       if(row.querySelector(".sform")){row.querySelector(".sform").remove();return}
@@ -648,7 +645,7 @@ function replyRow(li,e){
   }
   if(can&&e.by===me&&e.reply&&e.reply.status==="suggest"&&e.reply.by!==me){
     var r=e.reply;
-    btn("Accept the new time","yes",function(){var ch={reply:{by:r.by,status:"yes",at:Date.now()}};if(r.time)ch.time=r.time;if(r.date&&e.repeat!=="weekly")ch.date=r.date;saveReply(e,ch,row)});
+    btn("Accept the new time","yes",function(){var ch={reply:null};if(r.time)ch.time=r.time;if(r.date&&e.repeat!=="weekly")ch.date=r.date;saveReply(e,ch,row)});
     btn("Keep my time","",function(){saveReply(e,{reply:{by:me,status:"keep",at:Date.now()}},row)});
   }
   if(can&&e.by===me&&e.reply&&e.reply.status==="join"&&e.reply.by!==me){
@@ -710,13 +707,9 @@ $("addf").addEventListener("submit",function(ev){
   var data={title:title,date:selected,time:$("ftime").value||"",kind:$("fkind").value,who:$("fwho").value,by:me,at:Date.now()};
   var weekly=$("fweekly").checked,end=$("fend").value;
   if(weekly)data.repeat="weekly";else if(end&&end>selected)data.end=end;
-  if($("fask").checked)data.ask=true;
   var b=$("addb");b.disabled=true;
   db.doc("events/"+newId()).set(data).then(function(){$("ftitle").value="";$("ftime").value="";$("fend").value="";$("fweekly").checked=false},function(e){fail(e,m)}).then(function(){b.disabled=false});
 });
-var askTouched=false;
-$("fask").addEventListener("change",function(){askTouched=true});
-$("fkind").addEventListener("change",function(){if(askTouched)return;$("fask").checked=["work","travel","club","away"].indexOf($("fkind").value)<0});
 function removeEvent(id,btn){btn.disabled=true;db.doc("events/"+id).delete().catch(function(e){btn.disabled=false;fail(e,$("addmsg"))})}
 
 var weekKey=iso(addDays(today,-((today.getDay()+6)%7)));
