@@ -207,6 +207,20 @@ input,select,textarea{border:1.5px solid var(--line);background:var(--card);bord
 .go{border:0;background:var(--coral);color:#fff;font-weight:800;border-radius:999px;padding:9px 18px}
 .go[disabled]{opacity:.5}
 .msg{font-size:.85rem;color:var(--coral);font-weight:800;min-height:1.2em;margin:4px 0 0}
+.items li{flex-wrap:wrap}
+.reply{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.88rem;margin-top:2px}
+.st{font-weight:800;overflow-wrap:anywhere}
+.st.ok{color:var(--teal)}.st.wait{color:var(--muted)}.st.ask{color:var(--coral)}
+.mini{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}
+.mini.yes{background:var(--teal);border-color:var(--teal);color:#fff}
+.mini[disabled]{opacity:.5}
+.sform{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.sform .full{grid-column:1/-1}
+.wi .rs{display:block;font-size:.68rem;font-weight:800;margin-top:1px}
+.todo{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.todo button{width:100%;text-align:left;border:1.5px solid var(--coral);background:var(--card);border-radius:14px;padding:9px 12px}
+.todo b{display:block}.todo span{font-size:.82rem;color:var(--muted)}
+@media (max-width:640px){.mini{min-height:40px}.sform{grid-template-columns:1fr}}
 input,select,textarea{font-size:16px}
 .fab{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;border:0;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;padding:14px 20px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 @media (max-width:640px){
@@ -273,6 +287,7 @@ input,select,textarea{font-size:16px}
         <label for="fend">Last day, if it runs over several days
           <input id="fend" type="date"></label>
         <label class="full check" for="fweekly"><input id="fweekly" type="checkbox"> Repeats every week on this day</label>
+        <label class="full check" for="fask"><input id="fask" type="checkbox" checked> Ask for a reply: agree, or suggest another time</label>
         <div class="full"><button class="go" id="addb" type="submit">Add to our calendar</button>
           <p class="msg" id="addmsg" role="status"></p></div>
       </form>
@@ -333,6 +348,11 @@ input,select,textarea{font-size:16px}
 .note p{margin:0;font-family:var(--hand);font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere}
 .note small{color:var(--muted);font-weight:800;font-size:.72rem}
 </style>
+    <section class="card" aria-labelledby="th" id="todo" hidden>
+      <h2 id="th">Waiting for your answer</h2>
+      <ul class="todo" id="todolist"></ul>
+    </section>
+
     <section class="card" aria-labelledby="uh">
       <h2 id="uh">Coming up</h2>
       <ul class="up" id="up"><li class="muted">Loading our plans...</li></ul>
@@ -518,7 +538,9 @@ function drawWeek(){
     if(!its.length)list.appendChild(el("span","free","Free"));
     its.forEach(function(it){var w=el("div","wi");w.style.borderLeftColor=KCOL[it.kind]||"var(--teal)";
       var meta=[];if(it.time)meta.push(it.time);if(it.who)meta.push(WHO[it.who]);if(meta.length)w.appendChild(el("b",null,meta.join(" · ")));
-      w.appendChild(document.createTextNode(it.title));list.appendChild(w)});
+      w.appendChild(document.createTextNode(it.title));
+      if(it.id){var st=statusOf(it);if(st){var rs=el("span","rs st "+st.c,st.s);w.appendChild(rs)}}
+      list.appendChild(w)});
     col.appendChild(list);box.appendChild(col);d=addDays(d,1);
   }
 }
@@ -567,10 +589,75 @@ function drawDay(){
     li.appendChild(el("span","t",(it.time?it.time+"  ":"")+it.title));
     if(it.who)li.appendChild(el("span","by "+it.who,WHO[it.who]));
     if(it.id&&!readOnly&&db){var x=el("button","x",it.repeat==="weekly"?"Remove every week":"Remove");x.type="button";x.setAttribute("aria-label","Remove "+it.title);x.addEventListener("click",function(){removeEvent(it.id,x)});li.appendChild(x)}
+    if(it.id)replyRow(li,it);
     ul.appendChild(li);
   });
 }
 
+/* ---------- replies: agree, or suggest another time ---------- */
+function otherOf(x){return x==="K"?"L":"K"}
+function nm(x){return WHO[x]||"Your partner"}
+function fmtDT(date,time){var out="";if(date){var d=parse(date);out=DOWFULL[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MON3[d.getMonth()]}if(time)out+=(out?" at ":"")+time;return out}
+function needsMe(e){
+  if(!me||!e.id)return false;var r=e.reply;
+  if(e.by!==me)return (!r&&e.ask)||(!!r&&r.status==="keep"&&r.by!==me);
+  return !!r&&r.status==="suggest"&&r.by!==me;
+}
+function statusOf(e){
+  var r=e.reply;
+  if(!r){if(!e.ask)return null;return e.by===me?{c:"wait",t:"Waiting for "+nm(otherOf(e.by))+" to reply",s:"Waiting for reply"}:{c:"ask",t:nm(e.by)+" asks: does this work for you?",s:"Needs your answer"}}
+  if(r.status==="yes")return {c:"ok",t:"Agreed",s:"Agreed"};
+  if(r.status==="suggest"){var w=fmtDT(e.repeat==="weekly"?"":r.date,r.time);return {c:r.by===me?"wait":"ask",t:(r.by===me?"You suggested ":nm(r.by)+" suggests ")+(w||"another time")+(r.note?": "+r.note:""),s:r.by===me?"You suggested a new time":"New time suggested"}}
+  return {c:r.by===me?"wait":"ask",t:(r.by===me?"You would":nm(r.by)+" would")+" like to keep this time"+(r.note?": "+r.note:""),s:r.by===me?"Waiting for reply":"Needs your answer"};
+}
+function evData(e,changes){
+  var d={title:e.title,date:e.date,time:e.time,kind:e.kind,who:e.who,by:e.by,at:e.at||Date.now()};
+  if(e.repeat)d.repeat=e.repeat;if(e.end)d.end=e.end;if(e.ask)d.ask=true;if(e.reply)d.reply=e.reply;
+  for(var k in changes)d[k]=changes[k];
+  if(d.end&&d.end<=d.date)delete d.end;if(!d.reply)delete d.reply;
+  return d;
+}
+function saveReply(e,changes,row){
+  var bs=row.querySelectorAll("button");bs.forEach(function(b){b.disabled=true});
+  db.doc("events/"+e.id).set(evData(e,changes)).catch(function(err){bs.forEach(function(b){b.disabled=false});fail(err,$("addmsg"))});
+}
+function replyRow(li,e){
+  var st=statusOf(e),can=!!me&&!readOnly&&!!db,row=el("div","reply");
+  if(st)row.appendChild(el("span","st "+st.c,st.t));
+  function btn(text,cls,fn){var b=el("button","mini"+(cls?" "+cls:""),text);b.type="button";b.addEventListener("click",fn);row.appendChild(b);return b}
+  if(can&&e.by!==me){
+    if(!(e.reply&&e.reply.status==="yes"))btn("Agree","yes",function(){saveReply(e,{reply:{by:me,status:"yes",at:Date.now()}},row)});
+    btn("Suggest another time","",function(){
+      if(row.querySelector(".sform")){row.querySelector(".sform").remove();return}
+      var f=el("div","sform"),weekly=e.repeat==="weekly",uid="s"+e.id;
+      function field(label,type,val,full){var l=el("label",full?"full":null,label),i=document.createElement("input");i.type=type;i.id=uid+type;if(val)i.value=val;if(type==="text"){i.maxLength=120;i.placeholder="A short note, if you like"}l.htmlFor=i.id;l.appendChild(i);f.appendChild(l);return i}
+      var di=weekly?null:field("Another day","date",e.date),ti=field("Another time","time",e.time),ni=field("Note","text","",true);
+      var send=el("button","mini yes full","Send my suggestion");send.type="button";f.appendChild(send);
+      send.addEventListener("click",function(){
+        var r={by:me,status:"suggest",date:di&&di.value?di.value:e.date,time:ti.value||"",note:ni.value.trim().slice(0,120),at:Date.now()};
+        saveReply(e,{reply:r},row)});
+      row.appendChild(f);ti.focus();
+    });
+  }
+  if(can&&e.by===me&&e.reply&&e.reply.status==="suggest"&&e.reply.by!==me){
+    var r=e.reply;
+    btn("Accept the new time","yes",function(){var ch={reply:{by:r.by,status:"yes",at:Date.now()}};if(r.time)ch.time=r.time;if(r.date&&e.repeat!=="weekly")ch.date=r.date;saveReply(e,ch,row)});
+    btn("Keep my time","",function(){saveReply(e,{reply:{by:me,status:"keep",at:Date.now()}},row)});
+  }
+  if(row.childNodes.length)li.appendChild(row);
+}
+function nextDate(e){
+  if(e.repeat==="weekly"){var d=new Date(today),s0=parse(e.date);if(d<s0)return e.date;for(var i=0;i<7;i++){if(d.getDay()===s0.getDay())return iso(d);d=addDays(d,1)}}
+  return e.date;
+}
+function drawTodo(){
+  var ul=$("todolist"),ti=iso(today),list=events.filter(function(e){return needsMe(e)&&(e.repeat==="weekly"||(e.end||e.date)>=ti)}).sort(function(a,b){return nextDate(a).localeCompare(nextDate(b))}).slice(0,6);
+  ul.textContent="";$("todo").hidden=!list.length;
+  list.forEach(function(e){var li=el("li"),b=el("button");b.type="button";b.appendChild(el("b",null,e.title));var st=statusOf(e);
+    b.appendChild(el("span",null,fmtDT(nextDate(e),e.time)+(st?" · "+st.t:"")));
+    b.addEventListener("click",function(){selected=nextDate(e);var p=parse(selected);view=new Date(p.getFullYear(),p.getMonth(),1,12);redraw();glide($("dtitle"))});
+    li.appendChild(b);ul.appendChild(li)});
+}
 function drawUp(){
   var ul=$("up");ul.textContent="";var n=0,d=new Date(today);
   for(var i=0;i<120&&n<6;i++){
@@ -585,7 +672,7 @@ function drawUp(){
   }
   if(!n)ul.appendChild(el("li","muted","Nothing in the diary yet. Pick a day and add our first plan."));
 }
-function redraw(){drawCal();drawDay();drawUp()}
+function redraw(){drawCal();drawDay();drawUp();drawTodo()}
 
 /* ---------- saving ---------- */
 function fail(e,msgEl){
@@ -611,9 +698,13 @@ $("addf").addEventListener("submit",function(ev){
   var data={title:title,date:selected,time:$("ftime").value||"",kind:$("fkind").value,who:$("fwho").value,by:me,at:Date.now()};
   var weekly=$("fweekly").checked,end=$("fend").value;
   if(weekly)data.repeat="weekly";else if(end&&end>selected)data.end=end;
+  if($("fask").checked)data.ask=true;
   var b=$("addb");b.disabled=true;
   db.doc("events/"+newId()).set(data).then(function(){$("ftitle").value="";$("ftime").value="";$("fend").value="";$("fweekly").checked=false},function(e){fail(e,m)}).then(function(){b.disabled=false});
 });
+var askTouched=false;
+$("fask").addEventListener("change",function(){askTouched=true});
+$("fkind").addEventListener("change",function(){if(askTouched)return;$("fask").checked=["work","travel","club","away"].indexOf($("fkind").value)<0});
 function removeEvent(id,btn){btn.disabled=true;db.doc("events/"+id).delete().catch(function(e){btn.disabled=false;fail(e,$("addmsg"))})}
 
 var weekKey=iso(addDays(today,-((today.getDay()+6)%7)));
@@ -682,12 +773,16 @@ drawSea();redraw();paintWeek();paintSettings();paintTrip();
 var slow=0;
 function onErr(){clearTimeout(slow);banner("We cannot reach our shared plans right now. The plan dates are still shown.")}
 function str(v){return typeof v==="string"?v:""}
+function normReply(r){
+  if(!r||typeof r!=="object"||["yes","suggest","keep"].indexOf(r.status)<0)return null;
+  return {by:r.by==="K"?"K":"L",status:r.status,date:/^\d{4}-\d\d-\d\d$/.test(str(r.date))?r.date:"",time:/^\d\d:\d\d$/.test(str(r.time))?r.time:"",note:str(r.note).slice(0,120),at:+r.at||0};
+}
 
 function startData(d){
   db=d;
   slow=setTimeout(function(){if(!loaded.events)banner("Our shared plans are taking a while to arrive. The plan dates below are still right.")},10000);
   db.collection("events").onSnapshot(function(snap){
-    events=snap.docs.map(function(x){var v=x.data()||{};return {id:x.id,title:str(v.title).slice(0,80),date:str(v.date),time:/^\d\d:\d\d$/.test(str(v.time))?v.time:"",kind:KINDS[v.kind]?v.kind:"other",who:WHO[v.who]?v.who:"us",end:/^\d{4}-\d\d-\d\d$/.test(str(v.end))?v.end:"",repeat:v.repeat==="weekly"?"weekly":"",by:v.by==="K"?"K":"L"}}).filter(function(e){return /^\d{4}-\d\d-\d\d$/.test(e.date)&&e.title});
+    events=snap.docs.map(function(x){var v=x.data()||{};return {id:x.id,title:str(v.title).slice(0,80),date:str(v.date),time:/^\d\d:\d\d$/.test(str(v.time))?v.time:"",kind:KINDS[v.kind]?v.kind:"other",who:WHO[v.who]?v.who:"us",end:/^\d{4}-\d\d-\d\d$/.test(str(v.end))?v.end:"",repeat:v.repeat==="weekly"?"weekly":"",by:v.by==="K"?"K":"L",at:+v.at||0,ask:v.ask===true,reply:normReply(v.reply)}}).filter(function(e){return /^\d{4}-\d\d-\d\d$/.test(e.date)&&e.title});
     if(!snap.metadata.fromCache){loaded.events=true;clearTimeout(slow);if(!readOnly)banner("")}
     redraw();
   },onErr);
