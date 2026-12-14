@@ -601,12 +601,15 @@ function fmtDT(date,time){var out="";if(date){var d=parse(date);out=DOWFULL[d.ge
 function needsMe(e){
   if(!me||!e.id)return false;var r=e.reply;
   if(e.by!==me)return (!r&&e.ask)||(!!r&&r.status==="keep"&&r.by!==me);
-  return !!r&&r.status==="suggest"&&r.by!==me;
+  return !!r&&(r.status==="suggest"||r.status==="join")&&r.by!==me;
 }
 function statusOf(e){
   var r=e.reply;
   if(!r){if(!e.ask)return null;return e.by===me?{c:"wait",t:"Waiting for "+nm(otherOf(e.by))+" to reply",s:"Waiting for reply"}:{c:"ask",t:nm(e.by)+" asks: does this work for you?",s:"Needs your answer"}}
   if(r.status==="yes")return {c:"ok",t:"Agreed",s:"Agreed"};
+  if(r.status==="joined")return {c:"ok",t:"Going together",s:"Going together"};
+  if(r.status==="join")return r.by===me?{c:"wait",t:"You plan to join. Waiting for "+nm(otherOf(me))+" to reply",s:"You plan to join"}:{c:"ask",t:nm(r.by)+" plans to join. Is that OK?",s:"Needs your answer"};
+  if(r.status==="solo")return {c:"wait",t:r.by===me?"You are keeping this one for yourself":nm(r.by)+" would rather do this one alone",s:"Not this time"};
   if(r.status==="suggest"){var w=fmtDT(e.repeat==="weekly"?"":r.date,r.time);return {c:r.by===me?"wait":"ask",t:(r.by===me?"You suggested ":nm(r.by)+" suggests ")+(w||"another time")+(r.note?": "+r.note:""),s:r.by===me?"You suggested a new time":"New time suggested"}}
   return {c:r.by===me?"wait":"ask",t:(r.by===me?"You would":nm(r.by)+" would")+" like to keep this time"+(r.note?": "+r.note:""),s:r.by===me?"Waiting for reply":"Needs your answer"};
 }
@@ -626,7 +629,9 @@ function replyRow(li,e){
   if(st)row.appendChild(el("span","st "+st.c,st.t));
   function btn(text,cls,fn){var b=el("button","mini"+(cls?" "+cls:""),text);b.type="button";b.addEventListener("click",fn);row.appendChild(b);return b}
   if(can&&e.by!==me){
-    if(!(e.reply&&e.reply.status==="yes"))btn("Agree","yes",function(){saveReply(e,{reply:{by:me,status:"yes",at:Date.now()}},row)});
+    var rs=e.reply?e.reply.status:"";
+    if(rs!=="yes"&&rs!=="joined")btn("Agree","yes",function(){saveReply(e,{reply:{by:me,status:"yes",at:Date.now()}},row)});
+    if(rs!=="joined"&&!(rs==="join"&&e.reply.by===me))btn("I'll plan to join","",function(){saveReply(e,{reply:{by:me,status:"join",at:Date.now()}},row)});
     btn("Suggest another time","",function(){
       if(row.querySelector(".sform")){row.querySelector(".sform").remove();return}
       var f=el("div","sform"),weekly=e.repeat==="weekly",uid="s"+e.id;
@@ -643,6 +648,11 @@ function replyRow(li,e){
     var r=e.reply;
     btn("Accept the new time","yes",function(){var ch={reply:{by:r.by,status:"yes",at:Date.now()}};if(r.time)ch.time=r.time;if(r.date&&e.repeat!=="weekly")ch.date=r.date;saveReply(e,ch,row)});
     btn("Keep my time","",function(){saveReply(e,{reply:{by:me,status:"keep",at:Date.now()}},row)});
+  }
+  if(can&&e.by===me&&e.reply&&e.reply.status==="join"&&e.reply.by!==me){
+    var j=e.reply;
+    btn("Yes, join me","yes",function(){saveReply(e,{who:"us",reply:{by:j.by,status:"joined",at:Date.now()}},row)});
+    btn("Not this time","",function(){saveReply(e,{reply:{by:me,status:"solo",at:Date.now()}},row)});
   }
   if(row.childNodes.length)li.appendChild(row);
 }
@@ -774,7 +784,7 @@ var slow=0;
 function onErr(){clearTimeout(slow);banner("We cannot reach our shared plans right now. The plan dates are still shown.")}
 function str(v){return typeof v==="string"?v:""}
 function normReply(r){
-  if(!r||typeof r!=="object"||["yes","suggest","keep"].indexOf(r.status)<0)return null;
+  if(!r||typeof r!=="object"||["yes","suggest","keep","join","joined","solo"].indexOf(r.status)<0)return null;
   return {by:r.by==="K"?"K":"L",status:r.status,date:/^\d{4}-\d\d-\d\d$/.test(str(r.date))?r.date:"",time:/^\d\d:\d\d$/.test(str(r.time))?r.time:"",note:str(r.note).slice(0,120),at:+r.at||0};
 }
 
